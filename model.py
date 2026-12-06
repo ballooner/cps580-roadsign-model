@@ -2,7 +2,9 @@
 import pathlib
 import tensorflow as tf
 import numpy as np
+import pandas as pd
 import PIL
+import json
 
 # Keras imports
 from tensorflow import keras
