@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import PIL
 import json
+import matplotlib.pyplot as plt
 
 # Keras imports
 from tensorflow import keras
@@ -29,13 +30,14 @@ print("Num training data images: " + str(num_training_images))
 print("Num test data images:     " + str(num_test_images))
 print("Num validate data images: " + str(num_validate_images))
 print("Total images:             " + str(num_training_images + num_test_images + num_validate_images))
-print("Num annotations:          " + str(num_annotations))
+print("Num annotation files:     " + str(num_annotations))
 
 # Parse through all the annotation .json files and find out how many 
 # distinct sign labels there are and how many there are. 
-category_dict = {}
-sign_type_dict = {}
-variant_dict = {}
+category_dict   = {}
+sign_type_dict  = {}
+variant_dict    = {}
+num_signs       = 0
 
 for annotation in ANNOTATION_DIR.iterdir():
     # .gitkeep file is here to keep the directory when it is empty
@@ -47,6 +49,7 @@ for annotation in ANNOTATION_DIR.iterdir():
     with open(annotation_path, "r") as file:
         data = json.load(file)
         sign_list = data["objects"]
+        num_signs += len(sign_list)
         # Iterate through the signs and get every label
         for sign in sign_list:
             # Labels are separated by "--" into three parts
@@ -68,3 +71,33 @@ for annotation in ANNOTATION_DIR.iterdir():
 print(category_dict)
 print(sign_type_dict)
 print(variant_dict)
+print("Number of signs: " + str(num_signs))
+
+# Convert sign type dictionary into a Pandas Series
+sign_type_counts = pd.Series(sign_type_dict)
+
+# Sort by frequency and select the 20 most common sign types
+top_20_signs = sign_type_counts.sort_values(
+    ascending=False
+).head(20)
+
+# Create horizontal bar chart
+plt.figure(figsize=(12, 8))
+
+top_20_signs.sort_values().plot(
+    kind="barh"
+)
+
+plt.title("Top 20 Most Common Traffic Sign Types")
+plt.xlabel("Number of Annotations")
+plt.ylabel("Sign Type")
+
+plt.tight_layout()
+plt.show()
+
+print("Number of unique sign types:", len(sign_type_dict))
+print("Most common sign type:", max(sign_type_dict, key=sign_type_dict.get))
+print("Least common sign type:", min(sign_type_dict, key=sign_type_dict.get))
+
+print("Most common count:", max(sign_type_dict.values()))
+print("Least common count:", min(sign_type_dict.values()))
