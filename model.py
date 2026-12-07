@@ -33,9 +33,9 @@ print("Num annotations:          " + str(num_annotations))
 
 # Parse through all the annotation .json files and find out how many 
 # distinct sign labels there are and how many there are. 
-category_set = set()
-sign_type_set = set()
-variant_set = set()
+category_dict = {}
+sign_type_dict = {}
+variant_dict = {}
 
 for annotation in ANNOTATION_DIR.iterdir():
     # .gitkeep file is here to keep the directory when it is empty
@@ -49,20 +49,22 @@ for annotation in ANNOTATION_DIR.iterdir():
         sign_list = data["objects"]
         # Iterate through the signs and get every label
         for sign in sign_list:
+            # Labels are separated by "--" into three parts
+            # for category, sign type, and variant, so we need to split these parts out and count them
             parts = sign["label"].split("--")
 
             category = parts[0]
             sign_type = parts[1] if len(parts) > 1 else None
             variant = parts[2] if len(parts) > 2 else None
 
-            category_set.add(category)
+            category_dict[category] = category_dict.get(category, 0) + 1
 
             if sign_type is not None:
-                sign_type_set.add(sign_type)
+                sign_type_dict[sign_type] = sign_type_dict.get(sign_type, 0) + 1
 
             if variant is not None:
-                variant_set.add(variant)
+                variant_dict[variant] = variant_dict.get(variant, 0) + 1
 
-print(category_set)
-print(sign_type_set)
-print(variant_set)
+print(category_dict)
+print(sign_type_dict)
+print(variant_dict)
